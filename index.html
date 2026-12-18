@@ -1,0 +1,205 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><title>My Phrase Book</title><style>
+*{box-sizing:border-box}body{background:#101114;color:#f4f5f7;font:16px system-ui,sans-serif;margin:0}main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:30px;letter-spacing:-1px;margin:8px 0}small,.muted{color:#a4a9b5}button,input,select,textarea{font:inherit;color:inherit;background:#22252c;border:1px solid #3a404c;border-radius:12px;padding:12px}button{cursor:pointer}button.primary{background:#5277ed;border:0;color:white}button:disabled{opacity:.4}input,textarea{width:100%}textarea{min-height:75px}label{display:block;margin:12px 0 5px;color:#b9c0ce}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.row>*{flex:1}section{background:#191b20;border:1px solid #30343d;border-radius:20px;padding:18px;margin:16px 0}.card{min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;overflow:hidden}.card img{width:100%;max-height:310px;object-fit:contain;border-radius:12px}.phrase{font-size:27px;overflow-wrap:anywhere;margin:20px 0}.entry{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #333;padding:12px 0;cursor:pointer}.entry span{overflow-wrap:anywhere}.entry small{display:block}dialog{background:#191b20;color:white;border:1px solid #444;border-radius:20px;width:min(94%,600px);max-height:90vh;overflow:auto}dialog::backdrop{background:#000b}#preview{max-width:100%;max-height:180px}a{color:#9bb2ff} .notice{font-size:13px;color:#b9c0ce;line-height:1.6} [hidden]{display:none!important}
+
+/* Pronunciation notebook */
+.tabs{display:flex;gap:6px;padding:5px;background:#191b20;border:1px solid #30343d;border-radius:15px;margin:22px 0 16px}.tabs button{flex:1;border:0;background:transparent;color:#a4a9b5;padding:12px 8px;font-weight:600}.tabs button[aria-selected="true"]{background:#5277ed;color:#fff}.pron-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 14px}.pron-header h2{font-size:22px;margin:0}.pron-header small{display:block;margin-top:5px}.pron-header button{flex-shrink:0}.pron-group{padding:0;overflow:hidden}.pron-group-head{padding:17px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #30343d;background:#20232a}.pron-group h3{font-size:19px;margin:0;overflow-wrap:anywhere}.pron-group-head .actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}.pron-group-head button,.pron-word button{padding:9px 12px;font-size:14px}.pron-word{padding:17px 16px;border-bottom:1px solid #30343d}.pron-word:last-child{border-bottom:0}.pron-word.playing{background:#242d46}.pron-word-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start}.pron-word-main strong{font-size:28px;line-height:1.1;letter-spacing:-.6px;display:block;overflow-wrap:anywhere}.pron-word-main span,.pron-ipa span{display:block;margin-top:7px;font-size:14px;color:#c7cbd3;overflow-wrap:anywhere}.pron-ipa{min-width:0;overflow-wrap:anywhere;color:#aabcdc;font-size:18px}.pron-example{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 0 0;border-top:1px solid #30343d}.pron-example>div{min-width:0;overflow-wrap:anywhere}.pron-example small{display:block;margin-top:5px}.pron-example button{flex-shrink:0}.pron-note{white-space:pre-wrap;line-height:1.5;color:#c7cbd3;font-size:13px;padding:12px 16px 0;overflow-wrap:anywhere}.pron-edit-word{border:1px solid #3a404c;border-radius:14px;padding:12px;margin:14px 0}.pron-edit-word h3{font-size:15px;margin:0}.pron-edit-word header{display:flex;justify-content:space-between;align-items:center;gap:8px}.pron-edit-word header button{font-size:13px;padding:7px 10px}.pron-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.pron-edit-grid label{min-width:0}.pron-edit-grid input{min-width:0}.pron-editor-actions{position:sticky;bottom:-1px;background:#191b20;padding:8px 0 4px;margin-bottom:0}.pron-editor-actions button{font-size:14px}.danger{color:#ff9eaa}.pron-empty{text-align:center;color:#a4a9b5;padding:30px 5px}.pron-controls select{min-width:0}.pron-group-head button:focus-visible,.pron-word button:focus-visible,.tabs button:focus-visible{outline:2px solid #aabcdc;outline-offset:2px}
+@media(max-width:420px){.pron-header h2{font-size:20px}.pron-header button{padding:10px;font-size:14px}.pron-group-head{padding:14px 12px;flex-wrap:wrap}.pron-word{padding:15px 12px}.pron-word-main strong{font-size:24px}.pron-ipa{font-size:16px}.pron-word button{padding:9px}.pron-word-top{gap:6px}.pron-example{gap:6px}.pron-example button{font-size:13px}.pron-edit-grid{grid-template-columns:1fr}}
+.ipa-lookup{margin:7px 0 0;padding:7px 9px;font-size:12px;display:block;width:100%;color:#cbd6ff}.ipa-status{display:block;min-height:1.2em;margin:5px 0 0;font-size:11px;color:#a4a9b5;line-height:1.45}.ipa-options{width:100%;padding:7px 5px;margin-top:6px;font-size:12px}.ipa-source{margin:4px 0 12px}
+/* Compact, individually collapsible pronunciation groups */
+.pron-sort-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.pron-sort-row label{margin:0;color:#b9c0ce;font-size:14px}.pron-sort-row select{min-width:150px;max-width:65%;padding:10px 12px}
+.pron-group{margin:8px 0;border-radius:14px}.pron-group-head{padding:0;border-bottom:0;display:block;background:#20232a}.pron-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:14px 15px;background:transparent;border:0;border-radius:0;text-align:left;min-width:0}.pron-toggle:hover{background:#282b33}.pron-toggle:focus-visible{outline:2px solid #aabcdc;outline-offset:-3px}.pron-chevron{font-size:15px;color:#aabcdc;width:15px;flex-shrink:0;text-align:center}.pron-group-title{font-size:17px;font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}.pron-group-count{font-size:12px;flex-shrink:0;white-space:nowrap;color:#a4a9b5}.pron-group-body{border-top:1px solid #30343d}.pron-group-actions{display:flex;gap:8px;padding:12px 16px 0}.pron-group-actions button{padding:9px 12px;font-size:14px;flex:1}.pron-note{margin:0;padding:12px 16px 0}
+@media(max-width:420px){.pron-group-head{padding:0}.pron-toggle{padding:13px 12px;gap:8px}.pron-group-title{font-size:16px}.pron-group-actions{padding:10px 12px 0}.pron-group-count{font-size:11px}}
+</style><main><small>YOUR PERSONAL ENGLISH COLLECTION</small><h1>My Phrase Book</h1><nav class="tabs" aria-label="学習メニュー"><button id="phrasesTab" type="button" aria-selected="true">フレーズ帳</button><button id="pronTab" type="button" aria-selected="false">発音ノート</button></nav><div id="phrasesPanel"><div class="row"><span id="count" class="muted"></span><button class="primary" id="add">＋ フレーズ登録</button></div><input id="search" placeholder="英語・日本語で検索"><div class="row"><select id="filter"><option value="all">すべて</option><option>未習得</option><option>勉強中</option><option>習得済み</option></select><select id="sort"><option value="az">A → Z</option><option value="new">登録日順</option><option value="random">シャッフル</option></select></div><div class="row"><button id="playAll">▶ 聞き流し</button><button id="stop">■ 停止</button><select id="speed"><option value="1">通常速度</option><option value="0.7">ゆっくり</option></select></div><section><div id="position" class="muted"></div><div class="card" id="card" tabindex="0" role="button" aria-label="カードを裏返す"><img id="picture" hidden><div id="phrase" class="phrase"></div><small id="hint"></small></div><div class="row"><button id="jp">🔊 日本語</button><button id="en">🔊 English</button></div><div class="row"><button id="prev">← 前へ</button><button id="next">次へ →</button></div><div class="row"><select id="status"><option>未習得</option><option>勉強中</option><option>習得済み</option></select><button id="edit">編集</button></div></section><section><h2>フレーズ一覧</h2><div id="list"></div></section></div><div id="pronPanel" hidden><div class="pron-header"><div><h2>発音ノート</h2><small id="pronCount"></small></div><button class="primary" id="addGroup">＋ グループ追加</button></div><input id="pronSearch" type="search" placeholder="単語・意味・グループを検索" aria-label="発音ノートを検索"><div class="row pron-controls"><label for="pronSpeed" style="margin:0;flex:0 0 auto">読み上げ</label><select id="pronSpeed"><option value="1">通常速度</option><option value="0.7">ゆっくり</option></select><button id="pronStop">■ 停止</button></div><div class="pron-sort-row"><label for="pronSort">グループの並び順</label><select id="pronSort" aria-label="発音グループの並び順"><option value="az">A → Z</option><option value="created">登録順</option></select></div><div id="pronGroups"></div><p class="notice">発音記号は参考例です。地域や話者によって発音が異なります。自動入力は Free Dictionary API を利用し、米国式の候補が明示されている場合は優先します。音声は端末の英語読み上げ機能を利用します。</p></div><section><h2>データ管理</h2><div class="row"><button id="export">バックアップ</button><button id="import">読み込み</button></div><input type="file" id="backup" accept="application/json" hidden><p class="notice">データはこのブラウザ内に保存されます。端末間の自動同期はありません。定期的にバックアップしてください。</p></section><p class="notice">試作版：翻訳・写真風画像のAI自動生成は未接続です。日本語訳は手入力し、画像はファイルから取り込めます。音声は端末の読み上げ機能を使用します。</p></main><dialog id="editor"><h2 id="editorTitle">フレーズ登録</h2><label>英文</label><textarea id="english"></textarea><p id="message" class="notice"></p><label>日本語訳</label><textarea id="japanese"></textarea><label>写真風イラスト（画像を選択・差し替え）</label><input id="upload" type="file" accept="image/*"><img id="preview" hidden><div class="row"><button id="removeImage">画像を外す</button><button id="regenerate">再生成用依頼文</button></div><label>習得度</label><select id="editStatus"><option>未習得</option><option>勉強中</option><option>習得済み</option></select><div class="row"><button class="primary" id="save">保存</button><button id="cancel">キャンセル</button><button id="delete">削除</button></div></dialog><dialog id="pronEditor"><h2 id="pronEditorTitle">グループ追加</h2><label for="groupTitle">グループ名（任意）</label><input id="groupTitle" placeholder="例：low / law / raw"><label for="groupNote">発音の比較メモ（任意）</label><textarea id="groupNote" placeholder="似ている音や違いをメモ"></textarea><p class="notice ipa-source">英単語から発音記号を自動入力します。入力した単語のみ無料の辞書サービス（<a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>）へ送信されます。発音記号は手動でも修正できます。</p><div id="wordFields"></div><button id="addWord" style="width:100%">＋ 単語を追加</button><div class="row pron-editor-actions"><button class="primary" id="saveGroup">保存</button><button id="cancelGroup">キャンセル</button><button class="danger" id="deleteGroup" hidden>削除</button></div><p id="groupError" role="alert" style="color:#ff9eaa" hidden></p></dialog><script>
+const $=id=>document.getElementById(id);let db,items=[],view=[],idx=0,flipped=false,editing=null,img='',token=0;const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();let pronGroups=[],groupEditing=null,activePron=null;
+const defaults=[
+{id:'pron-low-law-raw',title:'low / law / raw',note:'low の母音は /oʊ/。law と raw は母音が同じで、最初の L と R が異なります。米国英語では law / raw の母音が /ɑ/ に近い話者もいます。',created:1,words:[
+{word:'low',meaning:'低い',ipa:'/loʊ/',memo:'ロウ（母音が変化する）',example:'The price is low.',translation:'値段が安い。'},
+{word:'law',meaning:'法律',ipa:'/lɔ/',memo:'L から始まる。最後に「ウ」を足さない。',example:'We must follow the law.',translation:'法律を守らなければならない。'},
+{word:'raw',meaning:'生の',ipa:'/rɔ/',memo:'R から始まる。最後に「ウ」を足さない。',example:'Do you eat raw fish?',translation:'生の魚を食べますか？'}]},
+{id:'pron-calm-come',title:'calm / come',note:'calm は /ɑ/、come は /ʌ/。calm の l は通常発音しません。',created:2,words:[
+{word:'calm',meaning:'冷静な・穏やかな',ipa:'/kɑm/',memo:'口を開いて「カー」に近い音',example:'Stay calm.',translation:'落ち着いて。'},
+{word:'come',meaning:'来る',ipa:'/kʌm/',memo:'短く「カム」に近い音',example:'Come here, please.',translation:'こっちに来て。'}]},
+{id:'pron-world-word',title:'world / word',note:'world には word と違って /l/ の音が入ります。',created:3,words:[
+{word:'world',meaning:'世界',ipa:'/wɝld/',memo:'R の後に L が入る',example:'I want to travel around the world.',translation:'世界中を旅したい。'},
+{word:'word',meaning:'単語',ipa:'/wɝd/',memo:'L の音は入らない',example:'What does this word mean?',translation:'この単語はどういう意味？'}]}
+];
+const req=indexedDB.open('phrasebook',2);
+req.onupgradeneeded=()=>{
+ const database=req.result;
+ if(!database.objectStoreNames.contains('cards'))database.createObjectStore('cards',{keyPath:'id'});
+ if(!database.objectStoreNames.contains('pronunciation')){const store=database.createObjectStore('pronunciation',{keyPath:'id'});defaults.forEach(g=>store.put(g));}
+};
+req.onsuccess=()=>{db=req.result;load();loadPron()};req.onerror=()=>alert('保存領域を開けません。通常のブラウザで開いてください。');function load(){let r=db.transaction('cards').objectStore('cards').getAll();r.onsuccess=()=>{items=r.result;refresh()}}function write(c){return new Promise((ok,no)=>{let t=db.transaction('cards','readwrite');t.objectStore('cards').put(c);t.oncomplete=ok;t.onerror=no})}function refresh(keep){let q=norm($('search').value),f=$('filter').value;view=items.filter(c=>(f==='all'||c.status===f)&&norm(c.en+' '+c.ja).includes(q));if($('sort').value==='az')view.sort((a,b)=>a.en.localeCompare(b.en,'en'));else if($('sort').value==='new')view.sort((a,b)=>b.created-a.created);else for(let i=view.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[view[i],view[j]]=[view[j],view[i]]}idx=Math.max(0,view.findIndex(c=>c.id===keep));flipped=false;render()}function render(){let c=view[idx];$('count').textContent=items.length+' フレーズ';$('position').textContent=c?`${idx+1} / ${view.length} ・ ${c.status}`:'0 / 0';$('phrase').textContent=c?(flipped?c.en:c.ja||'日本語訳未登録'):'フレーズを登録しよう';$('picture').hidden=!c||!c.img;if(c?.img)$('picture').src=c.img;else $('picture').removeAttribute('src');$('hint').textContent=c?'タップして裏返す':'';for(let id of ['jp','en','prev','next','status','edit','playAll'])$(id).disabled=!c;if(c)$('status').value=c.status;$('list').replaceChildren();view.forEach((x,i)=>{let d=document.createElement('div');d.className='entry';let s=document.createElement('span');s.textContent=x.en;let j=document.createElement('small');j.textContent=x.ja;s.append(j);let b=document.createElement('small');b.textContent=x.status;d.append(s,b);d.onclick=()=>{stop();idx=i;flipped=false;render();$('card').scrollIntoView({behavior:'smooth',block:'center'})};$('list').append(d)})}function stop(){token++;if('speechSynthesis'in window)speechSynthesis.cancel();activePron=null;document.querySelectorAll('.pron-word.playing').forEach(e=>e.classList.remove('playing'))}function speak(text,lang,rate=Number($('speed').value)){return new Promise(resolve=>{if(!text||!('speechSynthesis'in window)){resolve();return}let u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;let v=speechSynthesis.getVoices().find(v=>v.lang===lang);if(v)u.voice=v;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u)})}const wait=()=>new Promise(r=>setTimeout(r,500));$('playAll').onclick=async()=>{stop();let t=token;for(let i=0;i<view.length&&t===token;i++){idx=i;flipped=false;render();await speak(view[i].ja,'ja-JP');await wait();if(t!==token)break;flipped=true;render();await speak(view[i].en,'en-US');await wait()}};$('stop').onclick=stop;for(let [id,lang,key] of [['jp','ja-JP','ja'],['en','en-US','en']])$(id).onclick=()=>{stop();if(view[idx])speak(view[idx][key],lang)};$('card').onclick=()=>{if(view[idx]){flipped=!flipped;render()}};$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('card').click()}};for(let [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{stop();idx=(idx+n+view.length)%view.length;flipped=false;render()};for(let id of ['search','filter','sort'])$(id).addEventListener(id==='search'?'input':'change',()=>{stop();refresh()});$('status').onchange=async()=>{let c=view[idx];if(!c)return;c.status=$('status').value;await write(c);refresh(c.id)};function open(c){stop();editing=c||null;img=c?.img||'';$('english').value=c?.en||'';$('japanese').value=c?.ja||'';$('editStatus').value=c?.status||'未習得';$('upload').value='';$('message').textContent='';$('delete').hidden=!c;preview();$('editor').showModal()}function preview(){$('preview').hidden=!img;if(img)$('preview').src=img;else $('preview').removeAttribute('src')}$('add').onclick=()=>open();$('edit').onclick=()=>open(view[idx]);$('cancel').onclick=()=>$('editor').close();$('removeImage').onclick=()=>{img='';preview()};$('upload').onchange=()=>{let f=$('upload').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let cv=document.createElement('canvas'),scale=Math.min(1,1000/Math.max(im.width,im.height));cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);img=cv.toDataURL('image/jpeg',.85);preview()};im.onerror=()=>alert('画像を読み込めません');im.src=r.result};r.readAsDataURL(f)};$('save').onclick=async()=>{let en=$('english').value.trim();if(!en)return alert('英文を入力してください');if(items.some(c=>c.id!==editing?.id&&norm(c.en)===norm(en)))return alert('同じ英文がすでに登録されています。');try{await write({id:editing?.id||Date.now().toString(36)+Math.random().toString(36).slice(2),en,ja:$('japanese').value.trim(),img,status:$('editStatus').value,created:editing?.created||Date.now()});$('editor').close();load()}catch(e){alert('保存できませんでした')}};$('delete').onclick=()=>{if(!editing||!confirm('削除しますか？'))return;let t=db.transaction('cards','readwrite');t.objectStore('cards').delete(editing.id);t.oncomplete=()=>{$('editor').close();load()}};async function copyPrompt(re){let en=$('english').value.trim();if(!en)return alert('英文を入力してください');let p=`英語学習用のフレーズ「${en}」について、自然な日本語訳を教えてください。また、意味が直感的に伝わる写真風の画像を${re?'別の構図で再':''}生成してください。画像内に文字は入れないでください。`;try{await navigator.clipboard.writeText(p);$('message').textContent='コピーしました。ChatGPTに貼り付け、翻訳と画像を取り込んでください。'}catch{$('message').textContent=p}}$('regenerate').onclick=()=>copyPrompt(true);$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,cards:items,pronunciation:pronGroups})],{type:'application/json'}));a.download='phrasebook-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('backup').click();$('backup').onchange=async()=>{try{let data=JSON.parse(await $('backup').files[0].text());if(!Array.isArray(data.cards)||!data.cards.every(c=>typeof c.en==='string'&&typeof c.ja==='string'&&typeof c.id==='string'&&typeof c.img==='string'&&(!c.img||c.img.startsWith('data:image/'))&&['未習得','勉強中','習得済み'].includes(c.status)))throw Error();if(data.pronunciation!==undefined&&(!Array.isArray(data.pronunciation)||!data.pronunciation.every(validGroup)))throw Error();if(!confirm('バックアップを現在のデータに追加します。同じカードIDはスキップし、同じ発音グループIDはバックアップの内容で更新します。'))return;let seen=new Set(items.map(c=>c.id));for(let c of data.cards){if(!seen.has(c.id)){await write(c);seen.add(c.id)}}if(data.pronunciation)for(const g of data.pronunciation)await writePron(g);load();loadPron()}catch{alert('読み込みに失敗しました')}finally{$('backup').value=''}};
+
+function validGroup(g){
+ return g&&typeof g.id==='string'&&typeof g.title==='string'&&typeof g.note==='string'&&Number.isFinite(g.created)&&Array.isArray(g.words)&&g.words.length>0&&g.words.every(w=>w&&['word','meaning','ipa','memo','example','translation'].every(k=>typeof w[k]==='string')&&w.word.trim());
+}
+function pronId(){return 'pron-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
+function writePron(g){return new Promise((resolve,reject)=>{const tx=db.transaction('pronunciation','readwrite');tx.objectStore('pronunciation').put(g);tx.oncomplete=resolve;tx.onerror=reject;tx.onabort=reject})}
+function loadPron(){return new Promise((resolve,reject)=>{let r=db.transaction('pronunciation').objectStore('pronunciation').getAll();r.onsuccess=()=>{pronGroups=r.result.sort((a,b)=>a.created-b.created);renderPron();resolve()};r.onerror=reject})}
+function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function action(txt,fn,label){const e=node('button','',txt);e.type='button';if(label)e.setAttribute('aria-label',label);e.onclick=fn;return e}
+function switchTab(pron){
+ stop();$('phrasesPanel').hidden=pron;$('pronPanel').hidden=!pron;
+ $('phrasesTab').setAttribute('aria-selected',String(!pron));$('pronTab').setAttribute('aria-selected',String(pron));
+ if(pron)renderPron();
+}
+$('phrasesTab').onclick=()=>switchTab(false);$('pronTab').onclick=()=>switchTab(true);
+$('pronSearch').oninput=()=>{stop();renderPron()};$('pronStop').onclick=stop;
+const expandedPronGroups=new Set();
+const pronGroupName=g=>g.title.trim()||g.words.map(w=>w.word).join(' / ');
+$('pronSort').onchange=()=>{stop();renderPron()};
+
+function renderPron(){
+ const q=norm($('pronSearch').value);const list=$('pronGroups');list.replaceChildren();
+ $('pronCount').textContent=pronGroups.length+' グループ・'+pronGroups.reduce((n,g)=>n+g.words.length,0)+' 単語';
+ const groups=pronGroups.filter(g=>norm([g.title,g.note,...g.words.flatMap(w=>Object.values(w))].join(' ')).includes(q));
+ if($('pronSort').value==='az')groups.sort((a,b)=>pronGroupName(a).localeCompare(pronGroupName(b),'en',{sensitivity:'base',numeric:true})||a.created-b.created||a.id.localeCompare(b.id));
+ else groups.sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));
+ if(!groups.length){list.append(node('section','pron-empty',q?'該当するグループがありません。':'似た発音の単語をグループにまとめましょう。'));return}
+ for(const g of groups){
+  const panel=node('section','pron-group'),head=node('div','pron-group-head'),body=node('div','pron-group-body'),name=pronGroupName(g);
+  const chevron=node('span','pron-chevron'),title=node('span','pron-group-title',name),count=node('span','pron-group-count',g.words.length+' 単語');
+  chevron.setAttribute('aria-hidden','true');
+  const toggle=action('',()=>{
+   const opening=!expandedPronGroups.has(g.id);
+   if(opening)expandedPronGroups.add(g.id);
+   else{expandedPronGroups.delete(g.id);if(activePron?.id===g.id)stop()}
+   updateDisclosure();
+  });
+  toggle.className='pron-toggle';toggle.append(chevron,title,count);
+  body.id='pron-body-'+g.id;toggle.setAttribute('aria-controls',body.id);
+  function updateDisclosure(){const open=expandedPronGroups.has(g.id);body.hidden=!open;toggle.setAttribute('aria-expanded',String(open));chevron.textContent=open?'▼':'▶'}
+  updateDisclosure();head.append(toggle);panel.append(head,body);
+  const actions=node('div','pron-group-actions');
+  actions.append(action('▶ 比較再生',()=>playGroup(g),'比較再生 '+name),action('編集',()=>editGroup(g),'編集 '+name));body.append(actions);
+  if(g.note)body.append(node('p','pron-note',g.note));
+  g.words.forEach((w,i)=>{
+   const row=node('div','pron-word');row.dataset.group=g.id;row.dataset.wordIndex=String(i);
+   if(activePron&&activePron.id===g.id&&activePron.index===i)row.classList.add('playing');
+   const top=node('div','pron-word-top'),main=node('div','pron-word-main'),ipa=node('div','pron-ipa',w.ipa||'');
+   main.append(node('strong','',w.word),node('span','',w.meaning));if(w.memo)ipa.append(node('span','',w.memo));
+   top.append(main,ipa,action('🔊 単語',()=>playOne(g.id,i,w.word),'単語を再生 '+w.word));row.append(top);
+   if(w.example){const ex=node('div','pron-example'),body=node('div','',w.example);if(w.translation)body.append(node('small','',w.translation));ex.append(body,action('🔊 例文',()=>playOne(g.id,i,w.example),'例文を再生 '+w.word));row.append(ex)}
+   body.append(row);
+  });list.append(panel);
+ }
+}
+function markPron(id,index){activePron={id,index};document.querySelectorAll('.pron-word').forEach(e=>e.classList.toggle('playing',e.dataset.group===id&&Number(e.dataset.wordIndex)===index))}
+async function playOne(id,index,text){stop();let t=token;markPron(id,index);await speak(text,'en-US',Number($('pronSpeed').value));if(t===token)stop()}
+async function playGroup(g){stop();const t=token;for(let i=0;i<g.words.length&&t===token;i++){markPron(g.id,i);await speak(g.words[i].word,'en-US',Number($('pronSpeed').value));await wait()}if(t===token)stop()}
+
+// Dictionary lookups: only completed words, not other form contents.
+const ipaCache=new Map();
+const wordLookups=new WeakMap();
+const ipaKey=text=>text.trim().toLowerCase().replace(/[’‘]/g,"'");
+const ipaValid=text=>typeof text==='string'&&/^[/\[].+[/\]]$/.test(text.trim());
+function ipaCandidates(entries,key){
+ if(!Array.isArray(entries))return [];
+ const candidates=[];
+ for(const e of entries){
+  if(!e||ipaKey(typeof e.word==='string'?e.word:'')!==key)continue;
+  for(const p of Array.isArray(e.phonetics)?e.phonetics:[]){
+   if(!p||!ipaValid(p.text))continue;
+   const meta=String(p.audio||'')+' '+String(p.sourceUrl||'');
+   const us=/(?:^|[^a-z])(?:us|usa|usenglish|en-us)(?:[^a-z]|$)/i.test(meta);
+   const uk=/(?:^|[^a-z])(?:uk|gb|en-gb)(?:[^a-z]|$)/i.test(meta);
+   candidates.push({text:p.text.trim(),rank:us?0:uk?2:1});
+  }
+  if(ipaValid(e.phonetic))candidates.push({text:e.phonetic.trim(),rank:1});
+ }
+ candidates.sort((a,b)=>a.rank-b.rank);
+ const seen=new Set();
+ return candidates.filter(c=>{if(seen.has(c.text))return false;seen.add(c.text);return true});
+}
+async function fetchIPA(key){
+ if(ipaCache.has(key))return ipaCache.get(key);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+ try{
+  const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(key),{signal:controller.signal,credentials:'omit'});
+  if(r.status===404){return []}
+  if(!r.ok)throw Error('lookup failed');
+  const options=ipaCandidates(await r.json(),key);
+  if(options.length)ipaCache.set(key,options);
+  return options;
+ }finally{clearTimeout(timer)}
+}
+function wordField(w={}){
+ const box=node('div','pron-edit-word'),header=node('header'),h=node('h3','','単語');header.append(h,action('この単語を外す',()=>{box.remove();renumberWords()}));box.append(header);
+ const grid=node('div','pron-edit-grid');
+ const fields=[['word','英単語','例：low'],['meaning','日本語の意味','例：低い'],['ipa','発音記号','自動入力・手動編集可'],['memo','発音メモ','例：ロウ'],['example','例文（英語）','例：The price is low.'],['translation','例文の日本語訳','例：値段が安い。']];
+ const controls={};
+ for(const [key,label,placeholder] of fields){
+  const lab=node('label','',label),input=node('input');controls[key]=input;input.dataset.field=key;input.value=w[key]||'';input.placeholder=placeholder;input.autocomplete='off';
+  if(key==='word'||key==='example'){input.lang='en';input.autocapitalize='none';input.spellcheck=false}
+  lab.append(input);if(key==='ipa'){const wrapper=node('div','');wrapper.append(lab);grid.append(wrapper);controls.ipaLabel=wrapper}else{(key==='example'||key==='translation'?box:grid).append(lab)}if(key==='memo')box.append(grid);
+ }
+ const word=controls.word,ipa=controls.ipa;
+ const status=node('small','ipa-status',''), alternatives=node('select','ipa-options');alternatives.hidden=true;alternatives.setAttribute('aria-label','別の発音候補');
+ let version=0,lastWord=ipaKey(word.value),pending=null,lastAttempt='',manual=false;
+ const lookupButton=action('発音記号を取得',()=>lookup(true));lookupButton.className='ipa-lookup';
+ controls.ipaLabel.append(lookupButton,status,alternatives);
+ function lookup(force=false){
+  const key=ipaKey(word.value);
+  if(!key){if(force)status.textContent='英単語を入力してください。';return Promise.resolve()}
+  if(!/^[a-z]+(?:['-][a-z]+)*$/.test(key)){status.textContent='単語1つを入力してください。手入力もできます。';return Promise.resolve()}
+  if(!force&&ipa.value.trim())return Promise.resolve();
+  if(pending&&lastAttempt===key)return pending;
+  if(!force&&lastAttempt===key)return Promise.resolve();
+  const seq=++version;lastAttempt=key;const initial=ipa.value;
+  status.textContent='取得中…';alternatives.hidden=true;lookupButton.disabled=true;
+  pending=(async()=>{
+   try{
+    const list=await fetchIPA(key);
+    if(seq!==version||ipaKey(word.value)!==key||ipa.value!==initial)return;
+    if(!list.length){status.textContent='辞書に発音記号がありません。手入力できます。';return}
+    ipa.value=list[0].text;manual=false;
+    status.textContent=list[0].rank===0?'米国式の候補を入力しました。':'辞書の発音記号を入力しました。';
+    alternatives.replaceChildren();
+    if(list.length>1){
+     const first=node('option','','別の発音候補');first.value='';alternatives.append(first);
+     for(const candidate of list){const opt=node('option','',candidate.text+(candidate.rank===0?'（米国式）':candidate.rank===2?'（英国式）':''));opt.value=candidate.text;alternatives.append(opt)}
+     alternatives.value='';alternatives.hidden=false;
+    }
+   }catch{if(seq===version&&ipaKey(word.value)===key)status.textContent='取得できませんでした。再試行または手入力できます。'}
+   finally{if(seq===version){pending=null;lookupButton.disabled=false}}
+  })();
+  return pending;
+ }
+ function wordChanged(){
+  const key=ipaKey(word.value);
+  if(key===lastWord)return;
+  version++;pending=null;lastAttempt='';lookupButton.disabled=false;status.textContent='';alternatives.hidden=true;
+  // The prior pronunciation belongs to the old word. Do not overwrite a freshly typed value.
+  if(!manual)ipa.value='';else if(ipa.value.trim())status.textContent='単語を変更したので発音記号を確認してください。';
+  lastWord=key;
+ }
+ word.addEventListener('input',wordChanged);
+ word.addEventListener('blur',()=>{wordChanged();lookup()});
+ ipa.addEventListener('input',()=>{manual=true;version++;pending=null;lookupButton.disabled=false;status.textContent='手入力';alternatives.hidden=true});
+ alternatives.onchange=()=>{if(alternatives.value){ipa.value=alternatives.value;manual=true;status.textContent='候補を選択しました。'}};
+ wordLookups.set(box,()=>{wordChanged();return pending||lookup()});
+ $('wordFields').append(box);renumberWords();
+}
+function renumberWords(){[...$('wordFields').children].forEach((e,i)=>{e.querySelector('h3').textContent='単語 '+(i+1);e.querySelector('header button').disabled=$('wordFields').children.length===1})}
+function editGroup(g){stop();groupEditing=g||null;$('pronEditorTitle').textContent=g?'グループ編集':'グループ追加';$('groupTitle').value=g?.title||'';$('groupNote').value=g?.note||'';$('wordFields').replaceChildren();$('groupError').hidden=true;$('deleteGroup').hidden=!g;(g?.words||[{},{}]).forEach(wordField);$('pronEditor').showModal()}
+$('addGroup').onclick=()=>editGroup();$('addWord').onclick=()=>wordField();$('cancelGroup').onclick=()=>$('pronEditor').close();
+function groupError(txt){$('groupError').textContent=txt;$('groupError').hidden=false;$('groupError').scrollIntoView({block:'nearest'})}
+$('saveGroup').onclick=async()=>{
+ const saveButton=$('saveGroup');
+ if(saveButton.disabled)return;
+ saveButton.disabled=true;saveButton.textContent='保存中…';
+ // Wait for any ongoing automatic lookup, including the word most recently typed.
+ const fieldsAtSave=[...$('wordFields').children];
+ const editingAtSave=groupEditing;
+ try{await Promise.all(fieldsAtSave.map(box=>wordLookups.get(box)?.()))}catch{}
+ if(!$('pronEditor').open||groupEditing!==editingAtSave||fieldsAtSave.length!==$('wordFields').children.length||fieldsAtSave.some((box,i)=>box!==$('wordFields').children[i])){saveButton.disabled=false;saveButton.textContent='保存';return}
+ saveButton.disabled=false;saveButton.textContent='保存';
+ const words=[...$('wordFields').children].map(box=>Object.fromEntries([...box.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.value.trim()])));
+ const nonempty=words.filter(w=>Object.values(w).some(Boolean));
+ if(!nonempty.length||nonempty.some(w=>!w.word)){groupError('英単語を入力してください。');return}
+ const g={id:groupEditing?.id||pronId(),title:$('groupTitle').value.trim(),note:$('groupNote').value.trim(),created:groupEditing?.created||Date.now(),words:nonempty};
+ try{if(!db)throw Error();await writePron(g);expandedPronGroups.add(g.id);await loadPron();$('pronEditor').close()}catch{groupError('保存できませんでした。')}
+};
+$('deleteGroup').onclick=async()=>{if(!groupEditing||!confirm('このグループと中の単語を削除しますか？'))return;try{await new Promise((ok,no)=>{const tx=db.transaction('pronunciation','readwrite');tx.objectStore('pronunciation').delete(groupEditing.id);tx.oncomplete=ok;tx.onerror=no;tx.onabort=no});expandedPronGroups.delete(groupEditing.id);await loadPron();$('pronEditor').close()}catch{groupError('削除できませんでした。')}};
+</script></html>
